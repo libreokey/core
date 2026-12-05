@@ -1,0 +1,18 @@
+[package]
+name = "libreokey-101"
+description = "101 Okey rule engine (Non-Folding/Folding, 4p Solo and 2v2 Partnership, move-guard pre-check API) for LibreOkey"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+libreokey-core = { path = "../libreokey-core" }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
