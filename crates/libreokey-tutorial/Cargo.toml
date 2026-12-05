@@ -1,0 +1,22 @@
+[package]
+name = "libreokey-tutorial"
+description = "Deterministic interactive tutorial engine and Basic + Advanced scenarios for LibreOkey"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+libreokey-core = { path = "../libreokey-core" }
+libreokey-classic = { path = "../libreokey-classic" }
+libreokey-101 = { path = "../libreokey-101" }
+libreokey-view = { path = "../libreokey-view" }
+libreokey-ai = { path = "../libreokey-ai" }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
