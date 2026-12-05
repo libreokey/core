@@ -1,0 +1,17 @@
+[package]
+name = "libreokey-telemetry"
+description = "Privacy-preserving online match summary telemetry and anti-cheat event schemas for LibreOkey"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+libreokey-core = { path = "../libreokey-core" }
+libreokey-protocol = { path = "../libreokey-protocol" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

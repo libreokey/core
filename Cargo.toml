@@ -8,6 +8,7 @@ members = [
     "crates/libreokey-ai",
     "crates/libreokey-protocol",
     "crates/libreokey-tutorial",
+    "crates/libreokey-telemetry",
 ]
 resolver = "3"
 
