@@ -1,0 +1,20 @@
+[package]
+name = "libreokey-protocol"
+description = "Shared client-server network protocol, envelopes, and i18n error codes for LibreOkey"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+libreokey-core = { path = "../libreokey-core" }
+libreokey-classic = { path = "../libreokey-classic" }
+libreokey-101 = { path = "../libreokey-101" }
+libreokey-view = { path = "../libreokey-view" }
+libreokey-achievements = { path = "../libreokey-achievements" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true
