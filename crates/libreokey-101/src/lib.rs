@@ -12,9 +12,9 @@
 //!   stock-exhaustion draws.
 //! - Solo and 2v2 Partnership (`Ortili`) round-end scoring ([`Okey101RoundSummary`],
 //!   [`SeatScoreBreakdown`], [`ScoreDeltas`]).
-//! - Client move-guard pre-check API ([`check_discard_risk`], [`list_risky_discards`],
-//!   [`DiscardRiskReport`]) to warn players before discarding an `işler taş` or non-winning real
-//!   Okey.
+//! - Client move-guard pre-check API ([`check_discard_risk`], [`evaluate_discard_risk`],
+//!   [`list_risky_discards`], [`DiscardRiskContext`], [`DiscardRiskReport`]) to warn players
+//!   before discarding an `işler taş` or non-winning real Okey.
 
 pub mod config;
 pub mod engine;
@@ -30,7 +30,8 @@ pub use config::{
 pub use engine::{Okey101, Okey101Action, Okey101Event, Okey101State, TurnPhase};
 pub use error::Okey101Error;
 pub use guard::{
-    DiscardRiskReason, DiscardRiskReport, LayOffTarget, check_discard_risk, list_risky_discards,
+    DiscardRiskContext, DiscardRiskReason, DiscardRiskReport, LayOffTarget, check_discard_risk,
+    evaluate_discard_risk, list_risky_discards,
 };
 pub use meld::{
     LayOffPlacement, MeldId, MeldKind, MeldSlot, PairMeld, TableMeld, ValidatedMeld, ValidatedPair,

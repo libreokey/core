@@ -1,0 +1,19 @@
+[package]
+name = "libreokey-view"
+description = "Zero-information-leakage PlayerView projection and event filtering layer for LibreOkey"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+libreokey-core = { path = "../libreokey-core" }
+libreokey-classic = { path = "../libreokey-classic" }
+libreokey-101 = { path = "../libreokey-101" }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

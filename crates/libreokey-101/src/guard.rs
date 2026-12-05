@@ -4,12 +4,12 @@
 //! playable tile (`işler taş`) or a non-winning real Okey wildcard (each incurring a `+101`
 //! penalty in 101 Okey).
 
-use libreokey_core::{Seat, TileId};
+use libreokey_core::{Indicator, Rack, RackError, Seat, TileId};
 use serde::{Deserialize, Serialize};
 
 use crate::engine::Okey101State;
 use crate::error::Okey101Error;
-use crate::meld::{LayOffPlacement, MeldId};
+use crate::meld::{LayOffPlacement, MeldId, TableMeld};
 
 /// A specific table meld and placement onto which a tile could be laid off (`işleme`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -55,23 +55,50 @@ pub struct DiscardRiskReport {
     pub reasons: Vec<DiscardRiskReason>,
 }
 
-/// Evaluates whether discarding `tile_id` from `seat`'s rack is safe or would trigger a `+101`
-/// foul penalty (either as an `işler taş` playable on an opened table meld, or as a non-winning
-/// real Okey discard).
+/// Viewer-scoped inputs required to evaluate discard foul risk without accessing hidden state.
 ///
-/// Returns [`Okey101Error::Rack`] with `TileNotFound` if `tile_id` is not on `seat`'s rack.
-pub fn check_discard_risk(
-    state: &Okey101State,
-    seat: Seat,
+/// Used by both [`check_discard_risk`] (authoritative state) and viewer-scoped projections such
+/// as `Okey101PlayerView` so clients and AI can run move-guard checks with zero hidden-information
+/// leakage.
+#[derive(Debug, Clone, Copy)]
+pub struct DiscardRiskContext<'a> {
+    /// Viewer's own rack.
+    pub rack: &'a Rack,
+    /// Round indicator (`gösterge`).
+    pub indicator: Indicator,
+    /// Publicly opened table melds.
+    pub table_melds: &'a [TableMeld],
+    /// Whether the viewer has already opened their hand this round.
+    pub has_opened: bool,
+    /// Whether the round has already concluded.
+    pub round_finished: bool,
+    /// Whether any current-turn discard-draw obligation has already been satisfied.
+    pub discard_obligation_satisfied: bool,
+    /// Configured foul penalty points (typically `101`).
+    pub foul_penalty: i32,
+}
+
+/// Evaluates discard foul risk from viewer-scoped inputs in [`DiscardRiskContext`].
+///
+/// Returns [`Okey101Error::Rack`] with [`RackError::TileNotFound`] if `tile_id` is not on
+/// `ctx.rack`.
+pub fn evaluate_discard_risk(
+    ctx: &DiscardRiskContext<'_>,
     tile_id: TileId,
 ) -> Result<DiscardRiskReport, Okey101Error> {
-    let tile = state.find_tile_on_rack(seat, tile_id)?;
-    let indicator = state.indicator();
+    let slot = ctx
+        .rack
+        .slot_of(tile_id)
+        .ok_or(Okey101Error::Rack(RackError::TileNotFound(tile_id)))?;
+    let tile = ctx
+        .rack
+        .get(slot)?
+        .expect("slot_of returned an occupied slot");
 
-    let is_real_okey_discard = indicator.is_real_okey(&tile);
+    let is_real_okey_discard = ctx.indicator.is_real_okey(&tile);
     let mut playable_targets = Vec::new();
-    for meld in state.table_melds() {
-        for placement in meld.possible_lay_offs(tile, &indicator) {
+    for meld in ctx.table_melds {
+        for placement in meld.possible_lay_offs(tile, &ctx.indicator) {
             playable_targets.push(LayOffTarget {
                 meld_id: meld.id,
                 placement,
@@ -80,17 +107,10 @@ pub fn check_discard_risk(
     }
     let is_playable_on_table = !playable_targets.is_empty();
 
-    let discard_obligation_satisfied =
-        if state.current_turn() == seat && state.turn_drawn_from_discard().is_some() {
-            state.turn_used_discard_tile()
-        } else {
-            true
-        };
-
-    let would_finish_round = !state.is_finished()
-        && state.has_seat_opened(seat)
-        && state.rack(seat).tile_count() == 1
-        && discard_obligation_satisfied;
+    let would_finish_round = !ctx.round_finished
+        && ctx.has_opened
+        && ctx.rack.tile_count() == 1
+        && ctx.discard_obligation_satisfied;
 
     let mut reasons = Vec::new();
     if !would_finish_round {
@@ -110,11 +130,7 @@ pub fn check_discard_risk(
     }
 
     let is_safe = reasons.is_empty();
-    let expected_penalty = if is_safe {
-        0
-    } else {
-        state.config().foul_penalty
-    };
+    let expected_penalty = if is_safe { 0 } else { ctx.foul_penalty };
 
     Ok(DiscardRiskReport {
         tile_id,
@@ -126,6 +142,36 @@ pub fn check_discard_risk(
         would_finish_round,
         reasons,
     })
+}
+
+/// Evaluates whether discarding `tile_id` from `seat`'s rack is safe or would trigger a `+101`
+/// foul penalty (either as an `işler taş` playable on an opened table meld, or as a non-winning
+/// real Okey discard).
+///
+/// Returns [`Okey101Error::Rack`] with `TileNotFound` if `tile_id` is not on `seat`'s rack.
+pub fn check_discard_risk(
+    state: &Okey101State,
+    seat: Seat,
+    tile_id: TileId,
+) -> Result<DiscardRiskReport, Okey101Error> {
+    let discard_obligation_satisfied =
+        if state.current_turn() == seat && state.turn_drawn_from_discard().is_some() {
+            state.turn_used_discard_tile()
+        } else {
+            true
+        };
+
+    let ctx = DiscardRiskContext {
+        rack: state.rack(seat),
+        indicator: state.indicator(),
+        table_melds: state.table_melds(),
+        has_opened: state.has_seat_opened(seat),
+        round_finished: state.is_finished(),
+        discard_obligation_satisfied,
+        foul_penalty: state.config().foul_penalty,
+    };
+
+    evaluate_discard_risk(&ctx, tile_id)
 }
 
 /// Returns [`DiscardRiskReport`]s for every tile currently on `seat`'s rack that would incur a
