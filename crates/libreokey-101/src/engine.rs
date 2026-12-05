@@ -169,6 +169,7 @@ pub enum Okey101Event {
 pub struct Okey101State {
     config: Okey101Config,
     indicator: Indicator,
+    starting_seat: Seat,
     stock: Deck,
     racks: [Rack; 4],
     discard_piles: [Vec<Tile>; 4],
@@ -196,6 +197,16 @@ impl Okey101State {
     /// Returns the round indicator (`gösterge`) determining the real Okey wildcard.
     pub const fn indicator(&self) -> Indicator {
         self.indicator
+    }
+
+    /// Returns the seat that started this round with 22 tiles.
+    pub const fn starting_seat(&self) -> Seat {
+        self.starting_seat
+    }
+
+    /// Returns a read-only reference to the center stock deck.
+    pub const fn stock(&self) -> &Deck {
+        &self.stock
     }
 
     /// Returns the number of tiles remaining in the stock pile.
@@ -456,6 +467,7 @@ impl Okey101 {
         let state = Okey101State {
             config: config.clone(),
             indicator: deal.indicator,
+            starting_seat: deal.starting_seat,
             stock,
             racks,
             discard_piles: Default::default(),

@@ -3,6 +3,7 @@ members = [
     "crates/libreokey-core",
     "crates/libreokey-classic",
     "crates/libreokey-101",
+    "crates/libreokey-view",
 ]
 resolver = "3"
 
