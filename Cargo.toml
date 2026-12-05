@@ -6,6 +6,7 @@ members = [
     "crates/libreokey-view",
     "crates/libreokey-achievements",
     "crates/libreokey-ai",
+    "crates/libreokey-protocol",
 ]
 resolver = "3"
 
