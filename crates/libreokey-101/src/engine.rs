@@ -34,7 +34,7 @@ pub enum TurnPhase {
 
 /// Actions a player at a seat may submit during a 101 Okey round.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "action", rename_all = "snake_case")]
+#[serde(tag = "action", content = "payload", rename_all = "snake_case")]
 pub enum Okey101Action {
     /// Draw the top tile from the remaining stock pile.
     DrawFromStock,
