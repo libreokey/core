@@ -75,7 +75,7 @@ pub enum TurnPhase {
 
 /// Player actions accepted by [`ClassicOkey`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(tag = "action", rename_all = "snake_case")]
+#[serde(tag = "action", content = "payload", rename_all = "snake_case")]
 pub enum ClassicAction {
     /// Declares gösterge (holding the matching copy of the round indicator before first discard).
     DeclareIndicator,
