@@ -1,0 +1,18 @@
+[package]
+name = "libreokey-classic"
+description = "Klasik (Düz) Okey rule engine (4p Solo and 2v2 Partnership) for LibreOkey"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+libreokey-core = { path = "../libreokey-core" }
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
