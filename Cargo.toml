@@ -1,5 +1,9 @@
 [workspace]
-members = ["crates/libreokey-core", "crates/libreokey-classic"]
+members = [
+    "crates/libreokey-core",
+    "crates/libreokey-classic",
+    "crates/libreokey-101",
+]
 resolver = "3"
 
 [workspace.package]
